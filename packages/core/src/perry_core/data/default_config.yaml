@@ -1,0 +1,79 @@
+# Perry — bundled default configuration.
+#
+# This file ships inside the perry_core package and is used when no user
+# config exists at ~/.perry/config.yaml. The user-facing template (with
+# inline docs) lives at perry_cli/templates/config.yaml.
+
+providers:
+
+  # ── Gemini (Google AI Studio) — requires GEMINI_API_KEY ──────────
+
+  gemini_flash:
+    provider_type: gemini
+    model: gemini-2.5-flash
+    temperature: 1.0
+
+  gemini_pro:
+    provider_type: gemini
+    model: gemini-2.5-pro
+    temperature: 1.0
+    thinking_budget: 8192
+
+  # ── Gemini via Vertex AI — requires GCP_PROJECT_ID ───────────────
+
+  gemini_flash_vertex:
+    provider_type: gemini
+    model: gemini-3.0-flash
+    is_vertex: true
+    temperature: 1.0
+
+  # ── Anthropic (Claude) — requires ANTHROPIC_API_KEY ──────────────
+
+  haiku:
+    provider_type: anthropic
+    model: claude-haiku-4-5
+    temperature: 1.0
+
+  sonnet:
+    provider_type: anthropic
+    model: claude-sonnet-4-6
+    temperature: 1.0
+
+  sonnet_thinking:
+    provider_type: anthropic
+    model: claude-sonnet-4-6
+    temperature: 1.0
+    thinking_budget: 8192
+
+  # ── Kimi K2 via Vertex AI — requires GCP_PROJECT_ID ──────────────
+
+  kimi_k2:
+    provider_type: vertexai
+    model: moonshotai/kimi-k2-thinking-maas
+    location: global
+    temperature: 1.0
+
+default_provider: gemini_flash
+
+tools:
+  web_search:
+    enabled: false
+
+agents:
+  codebase_investigator:
+    provider_profile: gemini_pro
+    thinking_budget: 4096
+    max_turns: 30
+    max_time_minutes: 5
+
+  code_reviewer:
+    provider_profile: gemini_pro
+    thinking_budget: 4096
+    max_turns: 50
+    max_time_minutes: 15
+
+  deep_researcher:
+    provider_profile: gemini_pro
+    thinking_budget: 4096
+    max_turns: 50
+    max_time_minutes: 20

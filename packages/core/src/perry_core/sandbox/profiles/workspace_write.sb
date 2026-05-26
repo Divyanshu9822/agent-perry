@@ -1,0 +1,31 @@
+; macOS Seatbelt profile — WORKSPACE_WRITE
+; Used for the primary agent.
+; Writes are restricted to the workspace and /tmp; everything else is read-only.
+;
+; The literal token {{WORKSPACE}} is substituted with the absolute workspace
+; path at runtime by SandboxManager.
+(version 1)
+(deny default)
+
+(allow file-read*)
+
+; Workspace is writable
+(allow file-write* (subpath "{{WORKSPACE}}"))
+
+; /tmp and /private/tmp are writable (build artefacts, test scratch, etc.)
+(allow file-write* (subpath "/tmp"))
+(allow file-write* (subpath "/private/tmp"))
+(allow file-write* (subpath "/private/var/folders"))
+
+; Process management
+(allow process-exec)
+(allow process-fork)
+(allow signal (target self))
+
+; IPC + system queries that common dev tools rely on
+(allow ipc-posix-shm*)
+(allow mach-lookup)
+(allow mach-priv-host-port)
+(allow sysctl-read)
+
+(allow network*)

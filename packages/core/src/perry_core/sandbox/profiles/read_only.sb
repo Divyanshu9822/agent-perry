@@ -1,0 +1,26 @@
+; macOS Seatbelt profile — READ_ONLY
+; Used for sub-agents.
+; All disk writes are denied; reads are permitted.
+(version 1)
+(deny default)
+
+; Reads are broad — the agent needs to explore the workspace and follow
+; symlinks, library paths, etc.
+(allow file-read*)
+
+; Process management — needed so spawned tools (git, pytest, etc.) run.
+(allow process-exec)
+(allow process-fork)
+(allow signal (target self))
+
+; SysV / POSIX IPC primitives that common tools rely on
+(allow ipc-posix-shm*)
+(allow mach-lookup)
+(allow mach-priv-host-port)
+(allow sysctl-read)
+
+; Outbound network — kept open for now (tests, package metadata).
+; Tighten this with a proxy allowlist if/when one is added.
+(allow network*)
+
+; No file writes anywhere. (file-write* is implicitly denied by default.)

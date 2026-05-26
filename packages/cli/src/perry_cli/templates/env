@@ -1,0 +1,33 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                  Perry — Secrets / API Keys                     ║
+# ╚══════════════════════════════════════════════════════════════════╝
+#
+# Fill in keys for the providers you use. You only need keys for
+# providers referenced in your config.yaml.
+#
+# IMPORTANT: Never commit this file to version control.
+
+# ── Google Gemini ─────────────────────────────────────────────────
+# Required for: gemini, gemini_thinking profiles
+# Get your key at: https://aistudio.google.com/apikey
+GEMINI_API_KEY=
+
+# ── Anthropic (Claude) ───────────────────────────────────────────
+# Required for: anthropic, anthropic_thinking profiles
+# Get your key at: https://console.anthropic.com/settings/keys
+ANTHROPIC_API_KEY=
+
+# ── Google Cloud (Vertex AI) ─────────────────────────────────────
+# Required for: vertexai profile, Gemini-via-Vertex
+# No key needed — uses Application Default Credentials.
+# Run once to authenticate: gcloud auth application-default login
+GCP_PROJECT_ID=
+
+# Optional: override the Vertex region (otherwise uses the provider profile's
+# `location:` from config.yaml, or the provider's own default).
+# GCP_REGION=us-central1
+
+# ── Web Search Tool (optional) ───────────────────────────────────
+# Enables the web_search tool. Disabled if not set.
+# Get a free key at: https://api.search.brave.com
+BRAVE_API_KEY=

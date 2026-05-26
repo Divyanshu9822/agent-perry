@@ -1,0 +1,138 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║                     Perry — Configuration                       ║
+# ╚══════════════════════════════════════════════════════════════════╝
+#
+# This file controls which providers, models, tools, and sub-agents Perry uses.
+# It contains NO secrets — all API keys go in the `env` file (see templates/env).
+#
+# Quick start:
+#   1. Edit the `env` file next to this one and fill in your keys
+#   2. Set default_provider to your preferred profile
+#   3. Run: perry
+#
+# ── Env File ──────────────────────────────────────────────────────────────────
+# Path to your secrets file. Resolved relative to this config file's location.
+env_file: ./env
+
+# ── Provider Profiles ─────────────────────────────────────────────────────────
+# A profile is a named combination of provider + model + settings.
+# Switch between them with: perry --provider <profile_name>
+#
+# provider_type     Which provider driver to use: gemini | anthropic | vertexai
+# model             Model name as accepted by the provider API
+# temperature       Sampling temperature (0.0–2.0). Lower = more deterministic.
+# thinking_budget   Token budget for extended thinking (Gemini 2.5, Anthropic).
+#                   Omit or set 0 to disable thinking.
+# thinking_level    Thinking intensity for Gemini 3.x only: minimal|low|medium|high
+#                   Use either thinking_budget OR thinking_level, not both.
+#
+# model_info        Optional overrides for model pricing/limits (useful for new
+#                   models not yet in Perry's built-in database):
+#                     context_window, max_output_tokens
+#                     input_price_per_million, output_price_per_million
+#                     cache_read_price_per_million, cache_write_price_per_million
+
+providers:
+
+  # ── Gemini (Google AI Studio) ─────────────────────────────────────
+  # Requires: GEMINI_API_KEY in env
+
+  gemini_flash:
+    provider_type: gemini
+    model: gemini-2.5-flash
+    temperature: 1.0
+
+  gemini_pro:
+    provider_type: gemini
+    model: gemini-2.5-pro
+    temperature: 1.0
+    thinking_budget: 8192
+
+  # ── Gemini via Vertex AI ──────────────────────────────────────────
+  # For Gemini 3.x or enterprise/GCP-billed access.
+  # Requires: GCP_PROJECT_ID in env
+  # Auth: run `gcloud auth application-default login` once
+
+  gemini_flash_vertex:
+    provider_type: gemini
+    model: gemini-3.0-flash
+    is_vertex: true
+    temperature: 1.0
+
+  # ── Anthropic (Claude) ────────────────────────────────────────────
+  # Requires: ANTHROPIC_API_KEY in env
+
+  haiku:
+    provider_type: anthropic
+    model: claude-haiku-4-5
+    temperature: 1.0
+
+  sonnet:
+    provider_type: anthropic
+    model: claude-sonnet-4-6
+    temperature: 1.0
+
+  sonnet_thinking:
+    provider_type: anthropic
+    model: claude-sonnet-4-6
+    temperature: 1.0           # Must be 1 when thinking is enabled
+    thinking_budget: 8192
+
+  # ── Kimi K2 via Vertex AI ─────────────────────────────────────────
+  # Moonshot's Kimi K2 thinking model on Vertex's OpenAI-compatible endpoint.
+  # Requires: GCP_PROJECT_ID in env
+  # Auth: run `gcloud auth application-default login` once
+
+  kimi_k2:
+    provider_type: vertexai
+    model: moonshotai/kimi-k2-thinking-maas
+    location: global
+    temperature: 1.0
+
+# ── Primary Agent ─────────────────────────────────────────────────────────────
+
+default_provider: gemini_flash   # Profile name from above
+
+# System prompt:
+# - Not set → bundled default prompt used (recommended to start)
+# - Set     → your file used as-is
+# Path is resolved relative to this config file's location.
+# system_prompt_file: ./system.md
+
+# ── Tools ─────────────────────────────────────────────────────────────────────
+# Optional tools requiring external credentials.
+# A tool is silently disabled if its key is missing or empty in env.
+
+tools:
+  web_search:
+    # Set enabled: true and add BRAVE_API_KEY to the env file to activate.
+    # Get a free key at: https://api.search.brave.com
+    enabled: false
+
+# ── Sub-agents ────────────────────────────────────────────────────────────────
+# Sub-agents are specialized agents the primary agent can delegate to.
+# They inherit all credentials from their provider_profile.
+#
+# provider_profile    Provider profile from above (defaults to default_provider)
+# thinking_budget     Override thinking budget for this sub-agent only
+# max_turns           Max turns before giving up (default: 15)
+# max_time_minutes    Soft time limit in minutes (default: 5.0)
+
+agents:
+  codebase_investigator:
+    provider_profile: gemini_pro
+    thinking_budget: 4096
+    max_turns: 30
+    max_time_minutes: 5
+
+  code_reviewer:
+    provider_profile: gemini_pro
+    thinking_budget: 4096
+    max_turns: 50
+    max_time_minutes: 15
+
+  deep_researcher:
+    provider_profile: gemini_pro
+    thinking_budget: 4096
+    max_turns: 50
+    max_time_minutes: 20
